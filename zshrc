@@ -49,6 +49,7 @@ alias cr="cd $HOME/Repo"
 alias cck="cd $HOME/Code/bak"
 alias ccb="cd $HOME/Code/blog"
 alias coc="cd $HOME/Code/coc"
+alias obs="cd $HOME/Code/obsidian"
 
 # alias quick start server
 alias blog="cd $HOME/Code/blog; bash ./script/start.sh"
