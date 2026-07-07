@@ -23,10 +23,8 @@ plugins=(git bundler tmux)
 
 # You may need to manually set your language environment
 export LANG="en_US.UTF-8"
-# export LANG=zh_CN.UTF-8
 export LC_ALL="en_US.UTF-8"
 export LC_CTYPE="en_US.UTF-8"
-export LESSCHARSET="utf-8"
 
 # mute system
 unsetopt beep
@@ -49,7 +47,12 @@ alias cr="cd $HOME/Repo"
 alias cck="cd $HOME/Code/bak"
 alias ccb="cd $HOME/Code/blog"
 alias coc="cd $HOME/Code/coc"
-alias obs="cd $HOME/Code/obsidian"
+
+if grep -qi microsoft /proc/version 2>/dev/null; then
+  alias obs="cd /mnt/e/GitHub/obsidian"
+else
+  alias obs="cd $HOME/Code/obsidian"
+fi
 
 # alias quick start server
 alias blog="cd $HOME/Code/blog; bash ./script/start.sh"
