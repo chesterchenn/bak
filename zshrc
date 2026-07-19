@@ -98,3 +98,6 @@ alias slp="S;klp;lp;tlp"
 # tmux 快捷命令
 alias tkp='tmux kill-pane -t'
 
+# 关闭“括号粘贴”模式，粘贴出现 ^[[200~ 等字符
+unset zle_bracketed_paste
+
