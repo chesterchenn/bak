@@ -49,7 +49,7 @@ markdown 格式化文件，放在 `$HOME` 目录下。
 
 ## nvim
 
-neovim 的配置文件夹
+neovim 的配置文件夹, 使用 [lazy.nvim](https://github.com/folke/lazy.nvim) 进行插件管理,`cp -rf nvim ~/.config/`
 
 ## tmux
 
