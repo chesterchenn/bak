@@ -64,9 +64,16 @@ tmux 插件管理：[tpm](https://github.com/tmux-plugins/tpm)
 
 ```shell
 git clone https://github.com/tmux-plugins/tpm ~/.tmux/plugins/tpm
-```
 
-使用 `prefix` + `I`（大写）进行安装插件
+# 复制 tmux.conf 到 `~/.tmux.conf`
+cp tmux.conf ~/.tmux.conf
+
+# 重新加载配置
+tmux source ~/.tmux.conf
+
+# 使用 `prefix` + `I`（大写）进行安装插件
+# 当前 tmux 配置 `prefix` 按键为 `C-a`
+```
 
 ## vimrc
 
