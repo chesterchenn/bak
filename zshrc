@@ -54,10 +54,6 @@ else
   alias obs="cd $HOME/Code/obsidian"
 fi
 
-# alias quick start server
-alias blog="cd $HOME/Code/blog; bash ./script/start.sh"
-alias stopblog="cd $HOME/Code/blog; bash ./script/stop.sh"
-
 # alias file
 export OH_MY_ZSH="$HOME/.oh-my-zsh"
 export zshrc="$HOME/.zshrc"
