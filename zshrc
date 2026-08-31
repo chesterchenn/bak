@@ -97,3 +97,6 @@ alias tkp='tmux kill-pane -t'
 # 关闭“括号粘贴”模式，粘贴出现 ^[[200~ 等字符
 unset zle_bracketed_paste
 
+# 修复WSL挂载windows目录绿底蓝字
+ export LS_COLORS="${LS_COLORS}:ow=34"
+
