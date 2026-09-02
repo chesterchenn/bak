@@ -98,5 +98,8 @@ alias tkp='tmux kill-pane -t'
 unset zle_bracketed_paste
 
 # 修复WSL挂载windows目录绿底蓝字
- export LS_COLORS="${LS_COLORS}:ow=34"
+export LS_COLORS="${LS_COLORS}:ow=34"
+
+# opencode 简写
+alias oc="opencode"
 
