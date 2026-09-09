@@ -16,3 +16,4 @@ opt.showcmd = true -- 显示当前输入的指令
 opt.smartindent = true -- 设置智能缩进
 opt.smoothscroll = true
 opt.timeoutlen = 1000 -- 按键延时毫秒
+
