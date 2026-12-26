@@ -1,44 +1,89 @@
--- 退出插入模式时，关闭 fcitx5 输入法
--- vim.api.nvim_create_autocmd("InsertLeave", {
---   pattern = "*",
---   callback = function()
---     vim.fn.jobstart({"fcitx5-remote", "-c"}, {
---       detach = true, -- 进程脱离
---       stdout = false, -- 不捕获输出
---       stderr = false, -- 不捕获错误
---     })
---   end,
--- })
+-- 输入法自动切换：根据系统自动选择实现
+--   - 原生 Linux：fcitx5-remote 关闭 fcitx5
+--   - WSL：im-select.exe 切换 Windows 输入法
+local uv = vim.uv or vim.loop
+local im_group = vim.api.nvim_create_augroup("im-switch", { clear = true })
 
--- 以下是一组在 WSL 环境下通过 im-select.exe 切换 Windows 输入法的自动命令
--- 默认处于注释状态，如需启用，请移除每行开头的 "--" 符号（或者用 if false then ... end 包裹）
-local function switch_im(lang_code)
-  vim.fn.jobstart({ "/mnt/d/im-select/im-select.exe", lang_code }, {
-    detach = true,
-    stdout = false,
-    stderr = false,
+-- 静默、异步执行外部命令
+local function run_async(cmd)
+  vim.fn.jobstart(cmd, {
+    detach = true, -- 进程脱离
+    stdout = false, -- 不捕获输出
+    stderr = false, -- 不捕获错误
   })
 end
 
-vim.api.nvim_create_autocmd("VimEnter", {
-  pattern = "*",
-  callback = function() switch_im("1033") end,
-})
+-- 判断是否运行在 WSL
+local function is_wsl()
+  if vim.env.WSL_DISTRO_NAME and vim.env.WSL_DISTRO_NAME ~= "" then
+    return true
+  end
+  local f = io.open("/proc/version", "r")
+  if not f then
+    return false
+  end
+  local version = (f:read("*a") or ""):lower()
+  f:close()
+  return version:find("microsoft", 1, true) ~= nil or version:find("wsl", 1, true) ~= nil
+end
 
--- vim.api.nvim_create_autocmd("InsertEnter", {
---   pattern = "*",
---   callback = function() switch_im("2052") end,
--- })
+-- WSL：通过 im-select.exe 切换 Windows 输入法（1033 英文 / 2052 中文）
+local function setup_wsl_ime()
+  local im_select = "/mnt/d/im-select/im-select.exe"
+  if not uv.fs_stat(im_select) then
+    vim.notify("未找到 im-select.exe: " .. im_select, vim.log.levels.WARN)
+    return
+  end
 
-vim.api.nvim_create_autocmd("InsertLeave", {
-  pattern = "*",
-  callback = function() switch_im("1033") end,
-})
+  local function switch_im(lang_code)
+    run_async({ im_select, lang_code })
+  end
 
--- vim.api.nvim_create_autocmd("VimLeave", {
---   pattern = "*",
---   callback = function() switch_im("2052") end,
--- })
+  vim.api.nvim_create_autocmd("VimEnter", {
+    group = im_group,
+    pattern = "*",
+    callback = function() switch_im("1033") end,
+  })
+
+  vim.api.nvim_create_autocmd("InsertEnter", {
+    group = im_group,
+    pattern = "*",
+    callback = function() switch_im("2052") end,
+  })
+
+  vim.api.nvim_create_autocmd("InsertLeave", {
+    group = im_group,
+    pattern = "*",
+    callback = function() switch_im("1033") end,
+  })
+
+  vim.api.nvim_create_autocmd("VimLeave", {
+    group = im_group,
+    pattern = "*",
+    callback = function() switch_im("2052") end,
+  })
+end
+
+-- 原生 Linux：退出插入模式时关闭 fcitx5 输入法
+local function setup_fcitx5()
+  if vim.fn.executable("fcitx5-remote") ~= 1 then
+    return
+  end
+
+  vim.api.nvim_create_autocmd("InsertLeave", {
+    group = im_group,
+    pattern = "*",
+    callback = function()
+      run_async({ "fcitx5-remote", "-c" })
+    end,
+  })
+end
+
+if is_wsl() then
+  setup_wsl_ime()
+else
+  setup_fcitx5()
+end
 
 -- LSP 快捷键（仅在 LSP attach 的 buffer 中生效）
 vim.api.nvim_create_autocmd("LspAttach", {
